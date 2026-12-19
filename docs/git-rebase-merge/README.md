@@ -18,20 +18,31 @@ GitHub の PR を「Rebase and merge」でマージしたときに何が起き�
 
 main が `A → B` と進んでいて、`A` から切ったブランチに `C`、`D` の 2 コミットがあるとする。
 
-```
-A --- B            main
- \
-  C --- D          feature
+```mermaid
+gitGraph
+    commit id: "A"
+    branch feature
+    checkout feature
+    commit id: "C"
+    commit id: "D"
+    checkout main
+    commit id: "B"
 ```
 
 ## 3. マージコミットありの場合
 
 親を 2 つ持つマージコミット `M` を新しく作り、main の先頭にする。
 
-```
-A --- B ------- M    main
- \             /
-  C --------- D      feature
+```mermaid
+gitGraph
+    commit id: "A"
+    branch feature
+    checkout feature
+    commit id: "C"
+    commit id: "D"
+    checkout main
+    commit id: "B"
+    merge feature id: "M"
 ```
 
 - `C` と `D` はそのまま main の履歴に入る。SHA は変わらない。
@@ -43,9 +54,20 @@ A --- B ------- M    main
 
 PR のコミットを、main の先頭 `B` の上に 1 個ずつ順に作り直す。
 
+```mermaid
+gitGraph
+    commit id: "A"
+    branch feature
+    checkout feature
+    commit id: "C"
+    commit id: "D"
+    checkout main
+    commit id: "B"
+    commit id: "C'" type: HIGHLIGHT
+    commit id: "D'" type: HIGHLIGHT
 ```
-A --- B --- C' --- D'    main
-```
+
+強調表示したコミットが、作り直された `C'` と `D'` である。元の `C` と `D` は feature ブランチに残るだけで、main の履歴には入らない。
 
 処理の中身は次のとおりである。
 
