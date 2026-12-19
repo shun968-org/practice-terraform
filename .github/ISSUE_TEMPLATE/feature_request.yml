@@ -1,0 +1,40 @@
+name: 機能追加・改善
+description: 新しい機能や既存の仕組みの改善を提案する
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: ユースケース
+      description: |
+        最終的に何を実現したいのかを書いてください。
+        ここでは解決策ではなく、解決したい課題に絞ってください。解決策は下の「提案」に書きます。
+    validations:
+      required: true
+
+  - type: textarea
+    id: attempted-solution
+    attributes:
+      label: 試した方法
+      description: |
+        既存の機能で解決しようとして行き詰まった場合は、試した内容や実行したコマンド、その結果を書いてください。
+        パスワードなどの機密情報は取り除いてください。
+    validations:
+      required: false
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案
+      description: 課題を解決する案があれば書いてください。コードや設定、コマンドの具体例があると全体像が伝わりやすくなります。
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 関連する issue / PR
+      description: 関連する issue や Pull Request があれば列挙してください。
+      placeholder: "- #1"
+    validations:
+      required: false

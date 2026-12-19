@@ -1,0 +1,95 @@
+name: バグ報告
+description: 想定外のエラー、クラッシュ、誤った挙動を報告する
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## バグ報告の書き方
+
+        原因を調べるには、手元でそのまま再現できる情報が必要です。
+
+        * 短いコードや設定はそのまま貼り付け、複数ファイルにまたがる場合はブランチやリポジトリへのリンクを書いてください
+        * 再現する人が値や前提を考えなくて済むよう、必要な入力や設定値をすべて書いてください
+        * バグの再現に不要な部分は取り除いてください
+        * パスワードやアクセスキーなどの機密情報は必ず取り除いてください
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 環境
+      description: OS や、関係するツール・ランタイム・ライブラリのバージョンを書いてください。
+      render: shell
+      placeholder: |
+        OS:
+        バージョン:
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現用のコード・設定
+      description: 関係する部分のコードや設定を ``` の間に貼り付けてください。
+      value: |
+        ```
+        ...コードや設定...
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: ログ・エラーメッセージ
+      description: 長い場合は Gist に貼ってリンクを書いてください。ログには機密情報が含まれることがあるので、公開前に必ず確認してください。
+      value: |
+        ```
+        ...ログ、または Gist へのリンク...
+        ```
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する挙動
+      description: 本来どうなるはずでしたか?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際の挙動
+      description: 実際には何が起きましたか?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro-steps
+    attributes:
+      label: 再現手順
+      description: 再現に必要な手順をすべて書いてください。
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+
+  - type: textarea
+    id: add-context
+    attributes:
+      label: 補足情報
+      description: ラッパースクリプトや CI 上での実行、通常と異なるオプションや環境変数など、特殊な事情があれば書いてください。
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 関連する issue / PR
+      description: 関連する issue や Pull Request があれば列挙してください。
+      placeholder: "- #1"
+    validations:
+      required: false
