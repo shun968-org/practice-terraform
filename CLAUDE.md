@@ -15,5 +15,6 @@
 
 ## Pull Request
 
-- main へは PR 経由でのみ反映する。マージ方法は squash か rebase。
-- PR タイトルも Conventional Commits の形式にする(squash マージ時のコミット title になるため)。
+- main へは PR 経由でのみ反映する。マージ方法は rebase のみ(コミット単位を維持する)。
+- PR 内の各コミットがそのまま main の履歴になるため、意味のある単位でコミットし、すべてのコミットを上記の形式にする。
+- PR タイトルも Conventional Commits の形式にする。
