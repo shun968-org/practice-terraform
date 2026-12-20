@@ -1,0 +1,11 @@
+# このファイルを terraform.tfvars にコピーし、自分の値に書き換える。
+# terraform.tfvars は .gitignore 済みである。
+
+# Amazon Q Developer in chat applications のコンソールに表示されるワークスペース ID
+slack_team_id = "T0XXXXXXXXX"
+
+# 通知先チャンネルの ID(Slack のチャンネルのリンク末尾)
+slack_channel_id = "C0XXXXXXXXX"
+
+# 任意: 08_alb_lambda などの ALB を監視する場合に指定する。
+# alb_arn_suffix = "app/practice-terraform-08/0123456789abcdef"
