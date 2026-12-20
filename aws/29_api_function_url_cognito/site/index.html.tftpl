@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>practice-terraform 29_api_function_url_cognito</title>
+    <style>
+      body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+      button { margin-right: 0.5rem; }
+      li { margin: 0.4rem 0; }
+      pre { background: #f5f5f5; padding: 0.75rem; overflow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>29_api_function_url_cognito</h1>
+    <p>ログインして受け取ったトークンを付けて、注文の API を呼び出す。トークンがなければ 401 になる。</p>
+
+    <h2>ログインの前に呼べる操作</h2>
+    <p><button id="health">/api/health を呼ぶ</button></p>
+
+    <h2>ログイン</h2>
+    <p>
+      <input id="username" placeholder="ユーザー名" autocomplete="username">
+      <input id="password" placeholder="パスワード" type="password" autocomplete="current-password">
+      <button id="login">ログインする</button>
+      <button id="logout">ログアウトする</button>
+    </p>
+    <p id="status">ログインしていない。</p>
+
+    <h2>注文</h2>
+    <p>
+      <input id="item" placeholder="品名" value="コーヒー豆">
+      <button id="create">注文する</button>
+      <button id="reload">一覧を更新する</button>
+    </p>
+    <ul id="orders"></ul>
+
+    <h2>最後に送ったリクエスト</h2>
+    <pre id="log">まだ送っていない。</pre>
+
+    <script>
+      // この 2 つの値は、Terraform が apply のときに埋め込む。
+      const CLIENT_ID = "${client_id}";
+      const COGNITO_ENDPOINT = "https://cognito-idp.${region}.amazonaws.com/";
+
+      const log = document.getElementById("log");
+      const list = document.getElementById("orders");
+      const status = document.getElementById("status");
+
+      // トークンは変数に持つだけにする。画面を読み込み直すと消える。
+      let accessToken = "";
+
+      // 関数 URL を OAC で守る場合、本文のあるリクエストでは、本文の SHA-256 を
+      // x-amz-content-sha256 ヘッダーに付ける必要がある。
+      async function sha256Hex(text) {
+        const bytes = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      // ログインは、ブラウザから Cognito を直接呼び出す。CloudFront は通らない。
+      async function login() {
+        const body = JSON.stringify({
+          AuthFlow: "USER_PASSWORD_AUTH",
+          ClientId: CLIENT_ID,
+          AuthParameters: {
+            USERNAME: document.getElementById("username").value,
+            PASSWORD: document.getElementById("password").value,
+          },
+        });
+        const response = await fetch(COGNITO_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-amz-json-1.1",
+            "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth",
+          },
+          body,
+        });
+        const data = await response.json();
+        const result = data.AuthenticationResult;
+        if (!response.ok || !result) {
+          accessToken = "";
+          status.textContent = "ログインに失敗した: " + (data.message || data.ChallengeName || response.status);
+          return;
+        }
+        accessToken = result.AccessToken;
+        status.textContent = "ログインしている。";
+        document.getElementById("password").value = "";
+        await loadOrders();
+      }
+
+      function logout() {
+        accessToken = "";
+        status.textContent = "ログインしていない。";
+        list.replaceChildren();
+      }
+
+      async function call(method, path, body) {
+        const options = { method, headers: {} };
+        // OAC は Authorization ヘッダーを署名で上書きする。
+        // そのため、トークンは別の名前のヘッダーで送る。
+        if (accessToken) options.headers["x-access-token"] = accessToken;
+        if (body !== undefined) {
+          options.body = JSON.stringify(body);
+          options.headers["Content-Type"] = "application/json";
+          options.headers["x-amz-content-sha256"] = await sha256Hex(options.body);
+        }
+        const response = await fetch(path, options);
+        const text = await response.text();
+        log.textContent = method + " " + path + "\n" + response.status + " " + text;
+        return response.ok ? JSON.parse(text) : null;
+      }
+
+      async function loadOrders() {
+        const data = await call("GET", "/api/orders/list");
+        if (data) render(data.orders);
+      }
+
+      async function createOrder() {
+        const item = document.getElementById("item").value;
+        if (await call("POST", "/api/orders/create", { item })) await loadOrders();
+      }
+
+      async function cancelOrder(id) {
+        if (await call("POST", "/api/orders/cancel", { id })) await loadOrders();
+      }
+
+      function render(orders) {
+        list.replaceChildren();
+        for (const order of orders) {
+          const li = document.createElement("li");
+          li.textContent = order.id + " " + order.item + " (" + order.created_at + ") ";
+          const button = document.createElement("button");
+          button.textContent = "取り消す";
+          button.addEventListener("click", () => cancelOrder(order.id));
+          li.appendChild(button);
+          list.appendChild(li);
+        }
+      }
+
+      document.getElementById("health").addEventListener("click", () => call("GET", "/api/health"));
+      document.getElementById("login").addEventListener("click", login);
+      document.getElementById("logout").addEventListener("click", logout);
+      document.getElementById("create").addEventListener("click", createOrder);
+      document.getElementById("reload").addEventListener("click", loadOrders);
+    </script>
+  </body>
+</html>
