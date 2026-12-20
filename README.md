@@ -52,6 +52,26 @@ Terraform 公式の標準構成に従う。
 - 同じ構成を AWS コンソールで作る場合の設定手順
 - Terraform での実行手順、確認方法、片付け、コスト
 
+## 参考ドキュメント
+
+`.tf` に書く名前は、Terraform 本体が決めたものと provider が決めたものに分かれる。
+引数の一覧と意味は、次のページで調べる。
+
+| 調べたいこと | ページ |
+| --- | --- |
+| AWS のリソースと data source の引数 | [AWS provider][ref-aws] |
+| どのリソースでも使える引数(`for_each` など) | [メタ引数][ref-meta] |
+| `filemd5` や `fileset` などの関数 | [組み込み関数][ref-func] |
+| `resource` ブロックの書き方 | [resource ブロック][ref-res] |
+| `init` や `plan` などのコマンド | [CLI コマンド][ref-cli] |
+
+AWS provider のページでは、左のメニューでリソース名を検索する。
+リソースごとの URL は次の形になる。`aws_s3_object` なら末尾は `s3_object` である。
+
+```text
+https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/<名前>
+```
+
 ## 演習一覧
 
 S3 から始め、1 ステップで 1 つだけ新しい概念を足す順に並べている。
@@ -166,3 +186,9 @@ S3 から始め、1 ステップで 1 つだけ新しい概念を足す順に並
 [24]: aws/24_aws_config/
 [25]: aws/25_app_logs/
 [26]: aws/26_log_level_alert/
+
+[ref-aws]: https://registry.terraform.io/providers/hashicorp/aws/latest/docs
+[ref-meta]: https://developer.hashicorp.com/terraform/language/meta-arguments
+[ref-func]: https://developer.hashicorp.com/terraform/language/functions
+[ref-res]: https://developer.hashicorp.com/terraform/language/block/resource
+[ref-cli]: https://developer.hashicorp.com/terraform/cli/commands
