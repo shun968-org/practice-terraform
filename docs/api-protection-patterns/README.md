@@ -549,6 +549,7 @@ F から 3、3 から 2 への移行では、関数のコードをほぼその�
 | --- | --- | --- |
 | `27_api_rpc_function_url` | F | WAF、認証、認可がない |
 | `28_api_rest_api_gateway` | 5 | 認証、認可がない |
+| `29_api_function_url_cognito` | F | トークンを Cognito に問い合わせて確かめる |
 | `08_alb_lambda`、`10_fullstack` | A | インターネット向けの ALB である |
 | `21_waf` | — | CloudFront に WAF を付ける部分を扱う |
 
