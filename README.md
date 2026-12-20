@@ -147,6 +147,15 @@ S3 から始め、1 ステップで 1 つだけ新しい概念を足す順に並
 | [25_app_logs][25] | Lambda と EC2 のログを CloudWatch Logs に集める | EC2 |
 | [26_log_level_alert][26] | 一定レベル以上のログを検出して通知する | — |
 
+### フェーズ 9: API の入口と設計の流儀
+
+同じ 4 つの操作を、API Gateway の有無と流儀を変えて 2 通りに作り、比べる。
+
+| 演習 | 内容 | 時間課金 |
+| --- | --- | --- |
+| [27_api_rpc_function_url][27] | API Gateway なし。パスで操作を表す RPC スタイル | — |
+| [28_api_rest_api_gateway][28] | API Gateway あり。メソッドで操作を表す REST スタイル | — |
+
 ### 注意点
 
 - どの演習も `terraform validate` までの確認であり、`apply` は未検証である。
@@ -186,6 +195,8 @@ S3 から始め、1 ステップで 1 つだけ新しい概念を足す順に並
 [24]: aws/24_aws_config/
 [25]: aws/25_app_logs/
 [26]: aws/26_log_level_alert/
+[27]: aws/27_api_rpc_function_url/
+[28]: aws/28_api_rest_api_gateway/
 
 [ref-aws]: https://registry.terraform.io/providers/hashicorp/aws/latest/docs
 [ref-meta]: https://developer.hashicorp.com/terraform/language/meta-arguments
