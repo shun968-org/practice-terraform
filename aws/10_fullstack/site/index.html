@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>practice-terraform 10_fullstack</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>10_fullstack</h1>
+    <p>このページは S3 から、下の数字は ALB と Lambda と DSQL から届く。</p>
+    <p>記録された訪問回数: <strong id="count">-</strong></p>
+    <button id="record" type="button">訪問を記録する</button>
+    <pre id="result"></pre>
+    <script>
+      // ページと同じドメインの /api/* を呼ぶ。CloudFront が ALB へ振り分ける。
+      async function call(method) {
+        const res = await fetch("/api/visits", { method });
+        const body = await res.json();
+        document.getElementById("result").textContent =
+          JSON.stringify(body, null, 2);
+        if (res.ok) {
+          document.getElementById("count").textContent = body.visit_count;
+        }
+      }
+      document.getElementById("record")
+        .addEventListener("click", () => call("POST"));
+      call("GET");
+    </script>
+  </body>
+</html>
