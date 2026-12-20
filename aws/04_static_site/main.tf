@@ -27,8 +27,13 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
-# AWS が用意しているマネージドキャッシュポリシーを data source で名前から引く。
-# data source は「Terraform が作らない既存のもの」を参照する仕組みである。
+# data は、AWS にすでにあるものを調べるためのブロックである。
+# resource と違って何も作らず、destroy しても何も消えない。情報を読むだけである。
+#
+# ここでは、キャッシュポリシーの ID を名前から調べている。
+# Managed-CachingOptimized は AWS が全アカウントに最初から用意しているポリシーで、
+# 自分で作る必要はない。ただしディストリビューションには名前ではなく ID で指定する。
+# ID を直接書いても動くが、名前で調べるほうが何のポリシーかがコードから分かる。
 data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }
