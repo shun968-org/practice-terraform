@@ -1,0 +1,11 @@
+body {
+  font-family: sans-serif;
+  line-height: 1.7;
+  margin: 2rem auto;
+  max-width: 40rem;
+  padding: 0 1rem;
+}
+
+h1 {
+  border-bottom: 2px solid #f90;
+}

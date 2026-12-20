@@ -1,0 +1,18 @@
+// Terraform template: templatefile() fills in the index document name below.
+// Do not use JavaScript template literals here; they share the same syntax.
+function handler(event) {
+  var request = event.request;
+  var uri = request.uri;
+  var lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
+
+  if (uri.endsWith('/')) {
+    // /about/ -> /about/${index_document}
+    request.uri = uri + '${index_document}';
+  } else if (!lastSegment.includes('.')) {
+    // No file extension: treat it as a directory.
+    // /about -> /about/${index_document}
+    request.uri = uri + '/${index_document}';
+  }
+
+  return request;
+}
