@@ -1,0 +1,50 @@
+#!/bin/bash
+# 初回起動時に root で 1 回だけ実行される。
+# 実行結果は /var/log/cloud-init-output.log に残る。
+set -euxo pipefail
+
+# --- 1. アプリケーション -------------------------------------------------
+# 1 回呼ぶと JSON を 1 行追記するだけの「アプリ」。
+# キーは Lambda の JSON ログ(timestamp / level / message)にそろえる。
+mkdir -p "$(dirname ${log_file})"
+
+cat > /usr/local/bin/practice-app-log <<'SCRIPT'
+#!/bin/bash
+# 使い方: practice-app-log <LEVEL> <MESSAGE>
+# MESSAGE に " や \ を含めると JSON が壊れるため、含めない。
+level="$1"
+shift
+printf '{"timestamp":"%s","level":"%s","message":"%s","logger":"practice-app"}\n' \
+  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$level" "$*" >> ${log_file}
+SCRIPT
+chmod 755 /usr/local/bin/practice-app-log
+
+# 一定間隔で INFO を書き続けるサービス。
+cat > /etc/systemd/system/practice-app.service <<'UNIT'
+[Unit]
+Description=Practice app that appends JSON lines to a log file
+
+[Service]
+ExecStart=/bin/bash -c 'while true; do /usr/local/bin/practice-app-log INFO heartbeat; sleep ${heartbeat_interval}; done'
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now practice-app.service
+
+# --- 2. CloudWatch エージェント -------------------------------------------
+# Amazon Linux 2023 のリポジトリにあるパッケージを入れる。
+dnf install -y amazon-cloudwatch-agent
+
+# Terraform の templatefile で組み立てた設定ファイルをそのまま置く。
+cat > /opt/aws/amazon-cloudwatch-agent/etc/practice-app.json <<'CONFIG'
+${agent_config}
+CONFIG
+
+# 設定を読み込ませて起動する(-s)。以後は OS 起動時に自動で立ち上がる。
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a fetch-config -m ec2 -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/practice-app.json
