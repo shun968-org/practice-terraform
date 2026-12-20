@@ -33,3 +33,33 @@
 - `main.tf` が大きくなったら `network.tf`、`storage.tf`、`compute.tf` のように用途別に分割する。
 - variable と output はアルファベット順に並べる。
 - `.tf` を変更したら `terraform fmt` と `terraform validate` を通してから完了とする。
+- リージョンは `ap-northeast-1` を基本とする。
+- `required_version` は `>= 1.10`、AWS provider は `~> 6.0` とする。
+- `.terraform.lock.hcl` はコミットする。
+- S3 バケットなど一意な名前が必要なリソースは `bucket_prefix` などの prefix 指定を使う。
+  - prefix は `practice-terraform-<番号>-` とする。
+- `default_tags` に `Project = "practice-terraform"` と `Exercise = "<ディレクトリ名>"` を付ける。
+  - `00_init` は最小構成を保つため対象外とする。
+- `terraform apply` と `terraform destroy` は、ユーザーの明示的な指示がない限り実行しない。
+
+### 演習ディレクトリの README
+
+- 各 `aws/<練習内容>/` の直下に `README.md` を置く。見本は `aws/00_init/README.md` とする。
+- 見出しは次の順にする。
+  - `# <ディレクトリ名>: <ひとことで何を作るか>`
+  - `## 何の練習か`
+  - `## 作るもの`
+  - `## 構成図`
+  - `## ファイル構成`
+  - `## AWS コンソールでの設定手順`
+  - `## Terraform での実行手順`
+  - `## 確認`
+  - `## 片付け`
+  - `## コスト`
+- 「ファイル構成」には、ディレクトリ内の各ファイルが何を定義しているかを 1 つずつ書く。
+  - 自動生成される `.terraform.lock.hcl` も含める。
+- 「構成図」には `images/architecture.png` を埋め込む。
+  - ソースは `diagrams/architecture.drawio` とし、`aws-architecture-diagram` スキルで作る。
+  - PNG は draw.io CLI で出力する。PNG を直接編集しない。
+  - `.tf` の構成を変えたら構成図も更新する。
+- 「AWS コンソールでの設定手順」には、同じ構成をコンソールで手作業する場合の手順を番号付きで書く。
