@@ -20,6 +20,7 @@ resource "aws_s3_bucket_versioning" "this" {
 # SSE-S3(S3 が管理する鍵)でデフォルト暗号化する。
 # 新しいバケットは何も書かなくても SSE-S3 で暗号化されるが、
 # 意図した設定であることをコードに残すために明示する。
+# AES256 は SSE-S3 を指す。KMS の鍵を使う SSE-KMS(aws:kms)とは別の方式である。
 resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
   bucket = aws_s3_bucket.this.id
 
@@ -31,6 +32,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
 }
 
 # ACL とバケットポリシーの両方で、パブリック公開を禁止する。
+# 新しいバケットは何も書かなくても 4 項目すべてが有効になるが、
+# 明示しておくと、誰かが設定を外したときに plan の差分で気付ける。
 resource "aws_s3_bucket_public_access_block" "this" {
   bucket = aws_s3_bucket.this.id
 
