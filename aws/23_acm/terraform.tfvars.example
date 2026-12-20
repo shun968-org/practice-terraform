@@ -1,0 +1,11 @@
+# このファイルを terraform.tfvars にコピーし、自分のドメインに書き換える。
+# terraform.tfvars は .gitignore の対象で、コミットされない。
+
+# Route 53 のパブリックホストゾーン名
+zone_name = "example.com"
+
+# サイトに付ける FQDN(ゾーン内の名前)
+domain_name = "acm.example.com"
+
+# 証明書に追加する別名(任意)。ワイルドカードも指定できる。
+# subject_alternative_names = ["*.acm.example.com"]
