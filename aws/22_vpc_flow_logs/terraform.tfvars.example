@@ -1,0 +1,3 @@
+# このファイルを terraform.tfvars にコピーして値を書き換える。
+# 開発 PC のグローバル IP は `curl https://checkip.amazonaws.com` で調べる。
+allowed_cidr = "203.0.113.10/32"
