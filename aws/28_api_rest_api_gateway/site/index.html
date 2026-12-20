@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>practice-terraform 28_api_rest_api_gateway</title>
+    <style>
+      body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+      button { margin-right: 0.5rem; }
+      li { margin: 0.4rem 0; }
+      pre { background: #f5f5f5; padding: 0.75rem; overflow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>28_api_rest_api_gateway</h1>
+    <p>ボタンごとにメソッドを変えて呼び出す。API Gateway がメソッドとパスを見て、操作ごとの Lambda に送り分ける。</p>
+
+    <p>
+      <input id="item" placeholder="品名" value="コーヒー豆">
+      <button id="create">注文する</button>
+      <button id="reload">一覧を更新する</button>
+    </p>
+    <ul id="orders"></ul>
+
+    <h2>最後に送ったリクエスト</h2>
+    <pre id="log">まだ送っていない。</pre>
+
+    <script>
+      const log = document.getElementById("log");
+      const list = document.getElementById("orders");
+
+      async function call(method, path, body) {
+        const options = { method };
+        if (body !== undefined) {
+          options.body = JSON.stringify(body);
+          options.headers = { "Content-Type": "application/json" };
+        }
+        const response = await fetch(path, options);
+        const text = await response.text();
+        log.textContent = method + " " + path + "\n" + response.status + " " + text;
+        return response.ok ? JSON.parse(text) : null;
+      }
+
+      // REST スタイル: パスが「対象」を表し、メソッドが「何をするか」を表す。
+      async function loadOrders() {
+        const data = await call("GET", "/api/orders");
+        if (data) render(data.orders);
+      }
+
+      async function createOrder() {
+        const item = document.getElementById("item").value;
+        if (await call("POST", "/api/orders", { item })) await loadOrders();
+      }
+
+      async function deleteOrder(id) {
+        if (await call("DELETE", "/api/orders/" + encodeURIComponent(id))) await loadOrders();
+      }
+
+      function render(orders) {
+        list.replaceChildren();
+        for (const order of orders) {
+          const li = document.createElement("li");
+          li.textContent = order.id + " " + order.item + " (" + order.created_at + ") ";
+          const button = document.createElement("button");
+          button.textContent = "削除する";
+          button.addEventListener("click", () => deleteOrder(order.id));
+          li.appendChild(button);
+          list.appendChild(li);
+        }
+      }
+
+      document.getElementById("create").addEventListener("click", createOrder);
+      document.getElementById("reload").addEventListener("click", loadOrders);
+      loadOrders();
+    </script>
+  </body>
+</html>
