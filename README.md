@@ -150,11 +150,13 @@ S3 から始め、1 ステップで 1 つだけ新しい概念を足す順に並
 ### フェーズ 9: API の入口と設計の流儀
 
 同じ 4 つの操作を、API Gateway の有無と流儀を変えて 2 通りに作り、比べる。
+最後に、公開する API に必要な守りを足す。
 
 | 演習 | 内容 | 時間課金 |
 | --- | --- | --- |
 | [27_api_rpc_function_url][27] | API Gateway なし。パスで操作を表す RPC スタイル | — |
 | [28_api_rest_api_gateway][28] | API Gateway あり。メソッドで操作を表す REST スタイル | — |
+| [29_api_function_url_cognito][29] | 27 に WAF、Cognito の認証、認可を足す | WAF |
 
 ### 注意点
 
@@ -197,6 +199,7 @@ S3 から始め、1 ステップで 1 つだけ新しい概念を足す順に並
 [26]: aws/26_log_level_alert/
 [27]: aws/27_api_rpc_function_url/
 [28]: aws/28_api_rest_api_gateway/
+[29]: aws/29_api_function_url_cognito/
 
 [ref-aws]: https://registry.terraform.io/providers/hashicorp/aws/latest/docs
 [ref-meta]: https://developer.hashicorp.com/terraform/language/meta-arguments
