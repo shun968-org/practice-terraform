@@ -1,0 +1,11 @@
+# このファイルを terraform.tfvars にコピーして使う。
+# README の「事前確認」で、このリージョンに既存のレコーダーが
+# ないことを確かめてから true にする。
+confirm_no_existing_recorder = false
+
+# AWSServiceRoleForConfig がすでにアカウントにある場合は false にする。
+# create_service_linked_role = false
+
+# 非準拠のサンプルを直すときに使う(README の「確認」を参照)。
+# enable_sample_versioning = true
+# sample_ssh_cidr          = "203.0.113.10/32"
