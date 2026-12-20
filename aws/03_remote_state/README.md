@@ -56,6 +56,9 @@ state を S3 に置くと、複数人や CI から同じ state を使える。
 
 ## AWS コンソールでの設定手順
 
+この節は Terraform との違いを比べるための参考であり、演習では実行しない。
+演習では、バケットも次の節の `terraform apply` が作る。
+
 コンソールで作れるのは state 用のバケットまでである。
 backend の設定と state の移行は Terraform 側の操作で、コンソールに対応する画面はない。
 
@@ -74,6 +77,15 @@ backend の設定と state の移行は Terraform 側の操作で、コンソー
 
 AWS の認証情報を設定したうえで、このディレクトリで実行する。
 state のオブジェクトを読み書きするため、S3 のオブジェクト操作の権限も必要である。
+
+すべて Terraform のコマンドで進める。コンソールでの手作業はない。
+state を手でアップロードする操作もなく、`init -migrate-state` がコピーする。
+
+- 手順 1: `terraform apply` がバケットを作る。state はまだ PC にある。
+- 手順 2: `backend.tf` のコメントを外して `init` し直す。state が S3 に移る。
+- 確認: state が S3 にあることと、ロックの動きを見る。
+- 手順 3: `backend.tf` をコメントに戻して `init` し直す。state が PC に戻る。
+- 片付け: `terraform destroy` でバケットを消す。
 
 ### 1. ローカル state でバケットを作る
 
@@ -116,6 +128,17 @@ terraform init -migrate-state -backend-config="bucket=$BUCKET"
 ```
 
 既存の state を新しい backend にコピーするかを聞かれるので、`yes` と答える。
+
+`-backend-config` を付け忘れると、最初に `bucket` の入力を求められる。
+これはバケット名の入力であり、`yes` と答える質問ではない。
+誤って入力したときは、何も変更されていないので、正しい引数でやり直す。
+
+`backend.tf` のコメントを外したあとは、`init` が済むまで `terraform output` を使えない。
+`BUCKET` を入れ直すときは、ローカルの state から読む。
+
+```bash
+BUCKET=$(grep -o 'practice-terraform-03-[0-9a-z]*' terraform.tfstate | head -1)
+```
 
 ### 3. ローカルに戻す
 
