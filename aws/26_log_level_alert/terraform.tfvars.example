@@ -1,0 +1,16 @@
+# このファイルを terraform.tfvars にコピーし、自分の値に書き換える。
+# terraform.tfvars は .gitignore 済みである。
+# すべて任意である。指定しない変数は variables.tf の既定値が使われる。
+
+# 通知を受け取るメールアドレス。apply の後に届く確認メールで購読を承認する。
+notification_email = "you@example.com"
+
+# 検出するログレベルの下限(DEBUG / INFO / WARNING / ERROR / CRITICAL)
+# min_level = "WARNING"
+
+# 1 期間(alarm_period 秒)にこの件数以上で ALARM にする。
+# alarm_threshold = 3
+# alarm_period    = 60
+
+# false にすると、ログ本文を通知するサブスクリプションフィルターを作らない。
+# enable_log_forwarding = false
