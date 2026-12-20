@@ -1,0 +1,15 @@
+# このファイルを terraform.tfvars にコピーし、自分の値に書き換える。
+# terraform.tfvars は .gitignore 済みである。
+
+# Amazon Q Developer in chat applications のコンソールに表示されるワークスペース ID
+slack_team_id = "T0XXXXXXXXX"
+
+# 通知先チャンネルの ID(Slack のチャンネルのリンク末尾)
+slack_channel_id = "C0XXXXXXXXX"
+
+# 月次予算の上限(USD)
+budget_limit_usd = 10
+
+# 12_alarm_slack が同じチャンネルに設定を作成済みの場合は false にする。
+# その場合、上の Slack の ID 2 つは不要である(README を参照)。
+# create_slack_channel_configuration = false
